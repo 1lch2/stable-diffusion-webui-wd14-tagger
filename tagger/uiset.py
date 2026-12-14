@@ -205,6 +205,7 @@ class QData:
     threshold = 0.3
     # Model name -> (global threshold, per-tag thresholds, rating threshold).
     model_thresholds = {}
+    model_merge_subsets = {}
     tag_frac_threshold = 0.05
     count_threshold = getattr(shared.opts, 'tagger_count_threshold', 100)
 
@@ -490,6 +491,28 @@ class QData:
         # Query keys are a 64-character SHA-256 digest followed by model name.
         return {index: key[64:] for key, (_, index) in cls.query.items()}
 
+    @staticmethod
+    def find_subset_tags(tags) -> Set[str]:
+        """Find tags whose complete words are a strict subset of another tag."""
+        words_by_tag = {
+            tag: frozenset(tag.replace('_', ' ').casefold().split())
+            for tag in tags
+        }
+        phrases = set(words_by_tag.values())
+        by_word = defaultdict(set)
+        for words in phrases:
+            for word in words:
+                by_word[word].add(words)
+        subsets = set()
+        for words in phrases:
+            if not words:
+                continue
+            matches = sorted((by_word[word] for word in words), key=len)
+            supersets = matches[0].intersection(*matches[1:])
+            if any(words < other for other in supersets):
+                subsets.add(words)
+        return {tag for tag, words in words_by_tag.items() if words in subsets}
+
     @classmethod
     def apply_filters(cls, data, model_name=None) -> None:
         """ apply filters to query data, store in db.json if required """
@@ -500,8 +523,23 @@ class QData:
 
         fi_key = data[2]
         index = len(cls.query)
+        model_name = model_name or fi_key[64:]
         threshold, tag_thresholds, rating_threshold = cls.model_thresholds.get(
-            model_name or fi_key[64:], (cls.threshold, {}, 0.0))
+            model_name, (cls.threshold, {}, 0.0))
+
+        merged_tags = set()
+        if cls.model_merge_subsets.get(model_name, False):
+            candidates = set()
+            for tag, val in tags:
+                if isinstance(tag, float):
+                    continue
+                tag_threshold = tag_thresholds.get(tag, threshold)
+                tag = cls.correct_tag(tag)
+                if tag in cls.keep_tags or (
+                        val >= tag_threshold and not cls.is_excluded(tag)):
+                    candidates.add(tag)
+            merged_tags = cls.find_subset_tags(candidates)
+            merged_tags.difference_update(cls.keep_tags, cls.add_tags)
 
         ratings = sorted(data[3].items(), key=lambda x: x[1], reverse=True)
         # loop over ratings
@@ -526,6 +564,10 @@ class QData:
             if count < max_ct:
                 tag_threshold = tag_thresholds.get(tag, threshold)
                 tag = cls.correct_tag(tag)
+                if tag in merged_tags:
+                    if len(cls.discarded_tags) < max_ct:
+                        cls.discarded_tags[tag].append(val)
+                    continue
                 if tag not in cls.keep_tags:
                     if cls.is_excluded(tag) or val < tag_threshold:
                         if tag not in cls.add_tags and \

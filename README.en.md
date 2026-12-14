@@ -6,10 +6,10 @@ An image-tagging extension for Stable Diffusion WebUI Forge / Forge Neo. It supp
 
 ## Supported models
 
-| Display name | API model identifier | Inference backend | Model source |
-| --- | --- | --- | --- |
-| WD EVA02-Large Tagger v3 | `wd-eva02-large-tagger-v3` | ONNX Runtime | [SmilingWolf/wd-eva02-large-tagger-v3](https://huggingface.co/SmilingWolf/wd-eva02-large-tagger-v3) |
-| PixAI Tagger v1.0 | `pixai-tagger-v1.0` | PyTorch SDPA | [DraconicDragon/pixai-tagger-v1.0-mixed-bf16](https://huggingface.co/DraconicDragon/pixai-tagger-v1.0-mixed-bf16) |
+| Display name             | API model identifier       | Inference backend | Model source                                                                                                      |
+| ------------------------ | -------------------------- | ----------------- | ----------------------------------------------------------------------------------------------------------------- |
+| WD EVA02-Large Tagger v3 | `wd-eva02-large-tagger-v3` | ONNX Runtime      | [SmilingWolf/wd-eva02-large-tagger-v3](https://huggingface.co/SmilingWolf/wd-eva02-large-tagger-v3)               |
+| PixAI Tagger v1.0        | `pixai-tagger-v1.0`        | PyTorch SDPA      | [DraconicDragon/pixai-tagger-v1.0-mixed-bf16](https://huggingface.co/DraconicDragon/pixai-tagger-v1.0-mixed-bf16) |
 
 **About PixAI Tagger:** On first use, the extension automatically downloads approximately 1.04 GB of mixed BF16 Safetensors weights. The model is based on [pixai-labs/pixai-tagger-v1.0](https://huggingface.co/pixai-labs/pixai-tagger-v1.0). It uses the PyTorch installation provided by Forge and supports the categories `general`, `character`, `copyright`, `style`, `meta`, and `rating`.
 
@@ -49,11 +49,11 @@ The controls below the interface let you add, keep, or exclude tags and perform 
 
 ## HTTP API
 
-| Method | Path | Purpose |
-| --- | --- | --- |
-| GET | `/tagger/v1/interrogators` | List available model identifiers |
-| POST | `/tagger/v1/interrogate` | Tag a single image |
-| POST | `/tagger/v1/unload-interrogators` | Unload all loaded tagger models |
+| Method | Path                              | Purpose                          |
+| ------ | --------------------------------- | -------------------------------- |
+| GET    | `/tagger/v1/interrogators`        | List available model identifiers |
+| POST   | `/tagger/v1/interrogate`          | Tag a single image               |
+| POST   | `/tagger/v1/unload-interrogators` | Unload all loaded tagger models  |
 
 **Example `POST /tagger/v1/interrogate` request:**
 

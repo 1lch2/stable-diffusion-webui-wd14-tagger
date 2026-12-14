@@ -6,10 +6,10 @@
 
 ## 支持的模型
 
-| 界面名称 | API 模型标识 | 推理后端 | 模型来源 |
-| --- | --- | --- | --- |
-| WD EVA02-Large Tagger v3 | `wd-eva02-large-tagger-v3` | ONNX Runtime | [SmilingWolf/wd-eva02-large-tagger-v3](https://huggingface.co/SmilingWolf/wd-eva02-large-tagger-v3) |
-| PixAI Tagger v1.0 | `pixai-tagger-v1.0` | PyTorch SDPA | [DraconicDragon/pixai-tagger-v1.0-mixed-bf16](https://huggingface.co/DraconicDragon/pixai-tagger-v1.0-mixed-bf16) |
+| 界面名称                 | API 模型标识               | 推理后端     | 模型来源                                                                                                          |
+| ------------------------ | -------------------------- | ------------ | ----------------------------------------------------------------------------------------------------------------- |
+| WD EVA02-Large Tagger v3 | `wd-eva02-large-tagger-v3` | ONNX Runtime | [SmilingWolf/wd-eva02-large-tagger-v3](https://huggingface.co/SmilingWolf/wd-eva02-large-tagger-v3)               |
+| PixAI Tagger v1.0        | `pixai-tagger-v1.0`        | PyTorch SDPA | [DraconicDragon/pixai-tagger-v1.0-mixed-bf16](https://huggingface.co/DraconicDragon/pixai-tagger-v1.0-mixed-bf16) |
 
 **PixAI Tagger 说明**：首次使用时会自动下载约 1.04 GB 的混合 BF16 Safetensors 权重（原模型来自 [pixai-labs/pixai-tagger-v1.0](https://huggingface.co/pixai-labs/pixai-tagger-v1.0)）。模型直接复用 Forge 环境的 PyTorch（优先使用 CUDA），将其识别的 general、character、copyright、style、meta 标签合并输出，rating（general、sensitive、questionable、explicit）单独输出。
 
@@ -42,16 +42,16 @@ git clone https://github.com/1lch2/stable-diffusion-webui-wd14-tagger.git extens
 
 ## 下载与环境配置
 
-* **缓存路径**：模型默认下载至本插件目录下的 `model/` 文件夹（不读取系统 `HF_HOME` 环境变量），可在 **Settings → Tagger → HuggingFace cache directory** 中自定义路径。本地已有文件时不会联网检查。
-* **下载镜像**：WD 模型默认走 [https://hf-mirror.com](https://hf-mirror.com) 下载；PixAI 模型使用 HuggingFace 官方源，国内网络建议在启动 Forge 前配置环境变量 `HF_ENDPOINT=https://hf-mirror.com`。
-* **ONNX 环境（仅 WD 模型需要）**：插件会根据 Forge 的 PyTorch CUDA 版本（支持 CUDA 12 / 13）自动安装匹配的 `onnxruntime-gpu`。如需指定版本，可通过环境变量 `ONNXRUNTIME_PACKAGE` 覆盖。
+- **缓存路径**：模型默认下载至本插件目录下的 `model/` 文件夹（不读取系统 `HF_HOME` 环境变量），可在 **Settings → Tagger → HuggingFace cache directory** 中自定义路径。本地已有文件时不会联网检查。
+- **下载镜像**：WD 模型默认走 [https://hf-mirror.com](https://hf-mirror.com) 下载；PixAI 模型使用 HuggingFace 官方源，国内网络建议在启动 Forge 前配置环境变量 `HF_ENDPOINT=https://hf-mirror.com`。
+- **ONNX 环境（仅 WD 模型需要）**：插件会根据 Forge 的 PyTorch CUDA 版本（支持 CUDA 12 / 13）自动安装匹配的 `onnxruntime-gpu`。如需指定版本，可通过环境变量 `ONNXRUNTIME_PACKAGE` 覆盖。
 
 ## HTTP API
 
-| 方法 | 路径 | 用途 |
-| --- | --- | --- |
-| GET | `/tagger/v1/interrogators` | 获取可用模型标识 |
-| POST | `/tagger/v1/interrogate` | 识别单张图片 |
+| 方法 | 路径                              | 用途                     |
+| ---- | --------------------------------- | ------------------------ |
+| GET  | `/tagger/v1/interrogators`        | 获取可用模型标识         |
+| POST | `/tagger/v1/interrogate`          | 识别单张图片             |
 | POST | `/tagger/v1/unload-interrogators` | 卸载所有已加载的打标模型 |
 
 **`POST /tagger/v1/interrogate` 请求示例：**
@@ -62,7 +62,6 @@ git clone https://github.com/1lch2/stable-diffusion-webui-wd14-tagger.git extens
   "model": "pixai-tagger-v1.0",
   "threshold": 0.35
 }
-
 ```
 
 返回结果中 `caption.tag` 为标签字典，`caption.rating` 为分级置信度（`threshold` 仅过滤普通标签，不过滤 rating）。

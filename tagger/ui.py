@@ -50,7 +50,7 @@ def unload_interrogators() -> Tuple[str]:
 
 
 def configure_thresholds(interrogator, wd_threshold, use_global, global_threshold,
-                         *category_values):
+                         merge_subsets, *category_values):
     """Apply the values submitted with the button, including cached queries."""
     if isinstance(interrogator, PixAIInterrogator):
         categories = dict(zip(interrogator.default_thresholds, category_values))
@@ -64,6 +64,7 @@ def configure_thresholds(interrogator, wd_threshold, use_global, global_threshol
             global_threshold, tag_thresholds, rating_threshold)
     else:
         QData.model_thresholds[interrogator.name] = (wd_threshold, {}, 0.0)
+    QData.model_merge_subsets[interrogator.name] = merge_subsets
 
 
 def on_interrogate(
@@ -269,6 +270,10 @@ def on_ui_tabs():
                             maximum=1,
                             value=QData.tag_frac_threshold,
                         )
+                    merge_subsets = gr.Checkbox(
+                        label='合并子集标签', value=False,
+                        info='例如 white shirt 与 shirt 仅保留 white shirt；'
+                             '手动添加或指定保留的标签不受影响。')
                     with gr.Column(visible=False) as pixai_options:
                         pixai_use_global = gr.Checkbox(
                             label='使用全局阈值', value=False)
@@ -424,7 +429,8 @@ def on_ui_tabs():
 
         common_input = [interrogator, tag_search_selection] + \
                        [tag_input[tag] for tag in TAG_INPUTS] + \
-                       [threshold, pixai_use_global, pixai_global, *category_sliders]
+                       [threshold, pixai_use_global, pixai_global,
+                        merge_subsets, *category_sliders]
 
         # interrogation events
         image_submit.click(fn=wrap_gradio_gpu_call(
