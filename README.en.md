@@ -44,7 +44,7 @@ The controls below the interface let you add, keep, or exclude tags and perform 
 ## Downloads and environment
 
 - **Cache directory**: Models are downloaded by default to the `model/` directory inside this extension; the system `HF_HOME` environment variable is not used. Change the location under **Settings → Tagger → HuggingFace cache directory**.
-- **Download endpoints**: WD models use [https://hf-mirror.com](https://hf-mirror.com) by default. PixAI uses the official HuggingFace endpoint. For networks that cannot reach it, set `HF_ENDPOINT=https://hf-mirror.com` before starting Forge.
+- **Download endpoints**: WD and PixAI both download from Hugging Face by default. To use a mirror, set `HF_ENDPOINT` to its URL before starting Forge.
 - **ONNX environment (WD only)**: The extension automatically installs an `onnxruntime-gpu` version matching Forge's PyTorch CUDA version (CUDA 12 and 13 are supported). PixAI uses PyTorch and does not require ONNX Runtime.
 
 ## HTTP API

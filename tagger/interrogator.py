@@ -308,10 +308,10 @@ def get_onnxrt():
     return onnxruntime
 
 
-def download_model_file(repo_id, filename, cache_dir, endpoint=None, revision=None):
+def download_model_file(repo_id, filename, cache_dir, revision=None):
     """Use the cached file without contacting the Hub; download only if absent."""
     kwargs = dict(repo_id=repo_id, filename=filename,
-                  cache_dir=cache_dir, endpoint=endpoint, revision=revision)
+                  cache_dir=cache_dir, revision=revision)
     try:
         path = hf_hub_download(**kwargs, local_files_only=True)
     except LocalEntryNotFoundError:
@@ -341,18 +341,8 @@ class WaifuDiffusionInterrogator(Interrogator):
         print(f"Loading {self.name} model file from {self.repo_id}, "
               f"{self.model_path}")
 
-        model_path = download_model_file(
-            repo_id=self.repo_id,
-            filename=self.model_path,
-            cache_dir=cache,
-            endpoint='https://hf-mirror.com'
-        )
-        tags_path = download_model_file(
-            repo_id=self.repo_id,
-            filename=self.tags_path,
-            cache_dir=cache,
-            endpoint='https://hf-mirror.com'
-        )
+        model_path = download_model_file(self.repo_id, self.model_path, cache)
+        tags_path = download_model_file(self.repo_id, self.tags_path, cache)
 
         download_model = {
             'name': self.name,
